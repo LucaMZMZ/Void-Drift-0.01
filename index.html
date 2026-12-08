@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080b12" />
+    <title>VOID//DRIFT — Deep Space Survival</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game" aria-label="VOID DRIFT game canvas"></canvas>
+
+      <header class="hud topbar" id="topbar">
+        <div class="brand">
+          <div class="brand-mark">V//D</div>
+          <div>
+            <strong>VOID//DRIFT</strong>
+            <span id="sectorLabel">SECTOR 01</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="soundButton" title="Toggle sound" aria-label="Toggle sound">
+            <span id="soundIcon">♪</span>
+          </button>
+          <button class="icon-button" id="pauseButton" title="Pause" aria-label="Pause">Ⅱ</button>
+        </div>
+      </header>
+
+      <aside class="hud stats" id="stats">
+        <div class="stat-row">
+          <span class="stat-label">HULL</span>
+          <div class="bar hull-bar"><div id="healthBar"></div></div>
+          <b id="healthText">100</b>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">SHIELD</span>
+          <div class="bar shield-bar"><div id="shieldBar"></div></div>
+          <b id="shieldText">50</b>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">XP</span>
+          <div class="bar xp-bar"><div id="xpBar"></div></div>
+          <b id="levelText">LV.1</b>
+        </div>
+      </aside>
+
+      <aside class="hud mission" id="mission">
+        <div class="mission-heading"><span>ACTIVE DIRECTIVE</span><b id="missionTimer">02:00</b></div>
+        <div class="mission-content">
+          <span class="mission-icon" id="missionIcon">◎</span>
+          <div>
+            <strong id="missionTitle">STAY ALIVE</strong>
+            <p id="missionText">Survive for 2 minutes</p>
+          </div>
+        </div>
+        <div class="mission-progress"><div id="missionBar"></div></div>
+      </aside>
+
+      <aside class="hud score-card" id="scoreCard">
+        <span>SCORE</span>
+        <strong id="scoreText">000000</strong>
+        <div><b id="killText">0</b> HOSTILES</div>
+      </aside>
+
+      <div class="hud weapon-display" id="weaponDisplay">
+        <div class="weapon-info">
+          <span id="weaponName">PULSE CANNON</span>
+          <small id="weaponLevel">MK I</small>
+        </div>
+        <div class="ammo-ring" id="ammoRing"><span id="ammoText">∞</span></div>
+      </div>
+
+      <div id="bossHud" class="hud boss-hud hidden">
+        <div><span>ANOMALY CLASS</span><strong id="bossName">THE ECHO</strong></div>
+        <div class="boss-bar"><div id="bossBar"></div></div>
+      </div>
+
+      <div id="toast" class="toast"></div>
+      <div id="damageFlash"></div>
+
+      <section id="startScreen" class="screen active">
+        <div class="grid-overlay"></div>
+        <div class="menu-wallet">CREDITS <strong id="menuCredits">0</strong></div>
+        <div class="start-content">
+          <div class="eyebrow"><span></span> DEEP RANGE // PILOT LINK ACTIVE</div>
+          <h1>VOID<span>//</span>DRIFT</h1>
+          <p class="tagline">Outrun extinction. Build your legend.</p>
+          <div class="mode-grid">
+            <button class="mode-card" id="endlessButton">
+              <span class="mode-index">01 // SURVIVAL</span>
+              <strong>ENDLESS</strong>
+              <small>Go as far as you can. The void never ends.</small>
+              <b>START RUN <span>↗</span></b>
+            </button>
+            <button class="mode-card chapter-mode" id="chaptersButton">
+              <span class="mode-index">02 // CAMPAIGN</span>
+              <strong>CHAPTERS</strong>
+              <small>Four story missions. Fight your way home.</small>
+              <b>SELECT CHAPTER <span>↗</span></b>
+            </button>
+          </div>
+          <button class="hangar-button" id="hangarButton">⌘ &nbsp; OPEN THE HANGAR <span>WEAPONS · LINKED FRAMES · PILOT COLOURS</span></button>
+          <details class="controls-help">
+            <summary>CONTROLS <span>CLICK TO VIEW</span></summary>
+            <div class="controls-strip">
+              <div><kbd>WASD</kbd><span>MOVE</span></div>
+              <div><kbd>AUTO</kbd><span>AIM</span></div>
+              <div><kbd>SPACE</kbd><span>FIRE</span></div>
+              <div><kbd>SHIFT</kbd><span>DASH</span></div>
+              <div><kbd>CLICK</kbd><span>TOUCHPAD FIRE</span></div>
+            </div>
+          </details>
+          <div class="high-score">BEST RUN <strong id="bestScore">000000</strong></div>
+        </div>
+      </section>
+
+      <section id="chapterScreen" class="screen">
+        <div class="menu-panel chapter-panel">
+          <button class="back-button" data-menu-back>← MAIN MENU</button>
+          <div class="eyebrow"><span></span> THE LAST TRANSMISSION</div>
+          <h2>Choose a chapter</h2>
+          <p>Every signal leads deeper into the unknown.</p>
+          <div id="chapterCards" class="chapter-grid"></div>
+        </div>
+      </section>
+
+      <section id="hangarScreen" class="screen">
+        <div class="menu-panel hangar-panel">
+          <button class="back-button" data-menu-back>← MAIN MENU</button>
+          <div class="hangar-heading">
+            <div>
+              <div class="eyebrow"><span></span> PILOT QUARTERS // LOADOUT</div>
+              <h2>The hangar</h2>
+            </div>
+            <div class="hangar-wallet">◈ <strong id="hangarCredits">0</strong> CREDITS</div>
+          </div>
+          <div class="hangar-tabs">
+            <button class="hangar-tab active" data-tab="weapons">WEAPONS</button>
+            <button class="hangar-tab" data-tab="colors">PILOT COLOURS</button>
+            <button class="hangar-tab" data-tab="upgrades">UPGRADES</button>
+          </div>
+          <div id="weaponShop" class="shop-grid"></div>
+          <div id="colorShop" class="shop-grid hidden"></div>
+          <div id="statShop" class="shop-grid hidden"></div>
+        </div>
+      </section>
+
+      <section id="chapterCompleteScreen" class="screen">
+        <div class="pause-panel chapter-complete-panel">
+          <div class="eyebrow"><span></span> TRANSMISSION SECURED</div>
+          <h2 id="chapterCompleteTitle">Chapter complete</h2>
+          <p id="chapterCompleteText" class="completion-copy"></p>
+          <div class="chapter-reward">MISSION REWARD <strong id="chapterReward">+100</strong> CREDITS</div>
+          <button class="primary-button" id="continueChapter"><span>CONTINUE CAMPAIGN</span><b>↗</b></button>
+          <button class="text-button" id="returnToMenu">RETURN TO MAIN MENU</button>
+        </div>
+      </section>
+
+      <section id="upgradeScreen" class="screen">
+        <div class="upgrade-panel">
+          <div class="eyebrow"><span></span> SYSTEM INTEGRATION READY</div>
+          <h2>Choose an upgrade</h2>
+          <p>Choose one of three random upgrades. Higher-rarity upgrades appear less often.</p>
+          <div id="upgradeCards" class="upgrade-grid"></div>
+        </div>
+      </section>
+
+      <section id="pauseScreen" class="screen">
+        <div class="pause-panel">
+          <div class="eyebrow">SYSTEMS HALTED</div>
+          <h2>Paused</h2>
+          <button class="primary-button" id="resumeButton"><span>RESUME RUN</span><b>↗</b></button>
+          <button class="text-button" id="restartFromPause">RESTART FROM SECTOR 01</button>
+          <button class="text-button" id="homeFromPause">RETURN TO HOME</button>
+        </div>
+      </section>
+
+      <section id="gameOverScreen" class="screen">
+        <div class="gameover-panel">
+          <div class="eyebrow danger"><span></span> PILOT SIGNAL LOST</div>
+          <h2>Run terminated</h2>
+          <div class="results-grid">
+            <div><span>SCORE</span><strong id="finalScore">000000</strong></div>
+            <div><span>TIME</span><strong id="finalTime">00:00</strong></div>
+            <div><span>HOSTILES</span><strong id="finalKills">0</strong></div>
+            <div><span>SECTOR</span><strong id="finalSector">01</strong></div>
+          </div>
+          <div class="credits-earned">RUN REWARD <strong id="runReward">+0</strong> CREDITS</div>
+          <button class="primary-button" id="restartButton"><span>TRY AGAIN</span><b>↻</b></button>
+          <button class="text-button" id="gameOverMenu">RETURN TO MAIN MENU</button>
+        </div>
+      </section>
+    </div>
+    <script src="game.js"></script>
+  </body>
+</html>
